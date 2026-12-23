@@ -12,9 +12,18 @@
 <meta property="og:title" content="BloodTrace — The agent finished. One command failed.">
 <meta property="og:description" content="Explore five coding agent timelines. Follow a failure to the next file change and the next command result.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://klowndev.github.io/BloodTrace-Preview/replay.png">
+<meta property="og:site_name" content="BloodTrace">
+<meta property="og:url" content="https://klowndev.github.io/BloodTrace-Preview/">
+<meta property="og:image" content="https://klowndev.github.io/BloodTrace-Preview/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="BloodTrace highlights event 07, a command that returned exit code 1.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BloodTrace — The agent finished. One command failed.">
+<meta name="twitter:description" content="Find the failed command and trace what happened next. Five interactive runs, no install required.">
+<meta name="twitter:image" content="https://klowndev.github.io/BloodTrace-Preview/share.png">
+<meta name="twitter:image:alt" content="The BloodTrace timeline highlights the failed command at event 07.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0a0c10;--card:#111419;--text:#f4f4f5;--muted:#a3aab6;--line:#282d34;--red:#ff706c;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
@@ -30,6 +39,8 @@ header{height:86px;gap:17px;border-bottom:1px solid var(--line)}
 .preview{font-size:11px;color:#c1c5ce;padding:4px 9px;border:1px solid #32363d;border-radius:6px;letter-spacing:0}
 .github,footer a{color:#d5d9de;gap:8px;margin-left:auto;font-size:14px;font-weight:550;min-height:44px}
 .github span,footer a span{color:var(--muted);font-size:18px}
+.github.mac{margin-left:5px;color:var(--red)}
+.mac span{color:inherit}
 .github:hover,footer a:hover{color:white;text-decoration:underline;text-underline-offset:4px}
 .base{--tone:#ccd4e0;--mist:#acbddc18}
 .bad{--tone:var(--red);--mist:#ff706c21}
@@ -122,6 +133,12 @@ body{width:auto;margin:0 16px}header{height:64px;gap:10px}.brand{font-size:20px;
 .tab:last-child{display:flex;align-items:center;gap:14px}.tab:last-child small{margin-bottom:0}
 footer{display:flex;flex-wrap:wrap;gap:4px 12px;padding:12px 0 24px;margin-top:24px;font-size:12px}footer span:nth-child(2){order:3}footer a{font-size:13px}footer small{font-size:11px}
 }
+@media(max-width:540px){
+.preview{display:none}
+}
+@media(max-width:395px){
+.github:not(.mac){display:none}.github.mac{margin-left:auto}
+}
 @media(max-width:365px){
 body{margin:0 10px}.preview{display:none}.bar,.readout,.jumps{padding-inline:12px}.jump{font-size:12px}.jump b{font-size:11px}.track{padding-inline:0}.point b{font-size:10px;padding:4px 2px}.sample{letter-spacing:0}.event h3{font-size:18px}
 }
@@ -179,6 +196,7 @@ body:not(:has(.detail:target)) :is(.primary,.tab.first){--active:1;--selected:va
 </div>
 <span class="preview">Developer Preview</span>
 <a class="github" href="https://github.com/klownDEV/BloodTrace-Preview">GitHub <span aria-hidden="true">↗</span></a>
+<a class="github mac" href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.4" aria-label="Mac preview · Apple silicon · not notarized · release notes and download">Mac preview <span aria-hidden="true">↗</span></a>
 </header>
 <main>
 <section class="run bad first" id="run-command" aria-labelledby="story-command">
@@ -278,7 +296,7 @@ body:not(:has(.detail:target)) :is(.primary,.tab.first){--active:1;--selected:va
 </nav>
 
 </main>
-<footer><span>BloodTrace <small>0.8.0-preview.3</small></span><span>Flight recorder for AI coding agents</span>
+<footer><a class="repo" href="https://github.com/klownDEV/BloodTrace-Preview">GitHub <small>0.8.0-preview.4</small></a><span>Flight recorder for AI coding agents</span>
 <a href="https://github.com/klownDEV/BloodTrace-Preview/issues/new?template=feedback.yml">Give feedback <span aria-hidden="true">↗</span></a></footer>
 </body>
 </html>

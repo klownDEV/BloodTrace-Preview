@@ -1,21 +1,61 @@
-<a href="https://klowndev.github.io/BloodTrace-Preview/"><img src="docs/replay.png" width="100%" alt="BloodTrace Developer Preview. A Codex command failed at event 07. Open the interactive timeline."></a>
+<a href="https://klowndev.github.io/BloodTrace-Preview/"><img src="docs/replay.png" width="100%" alt="BloodTrace highlights event 07, where a Codex command failed. Open the interactive timeline."></a>
 
 <h1 align="center">BloodTrace</h1>
-<p align="center"><strong>A local flight recorder for AI coding agents.</strong><br>
-See which command failed, what changed next and how the run ended.</p>
+<p align="center"><strong>A local flight recorder for AI coding agents, built with Blood.</strong><br>
+Find the failed command, see what changed next and check how the run ended.</p>
 
 <p align="center">
-  <strong><a href="https://klowndev.github.io/BloodTrace-Preview/">Open the interactive demo →</a></strong>
-  &nbsp; · &nbsp; Five synthetic runs &nbsp; · &nbsp; No install or sign-in
+  <strong><a href="https://klowndev.github.io/BloodTrace-Preview/">Try the interactive demo →</a></strong>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.4">Get the Mac preview ↗</a><br>
+  <sub>Five examples in your browser &nbsp; · &nbsp; Mac build for Apple silicon, not notarized</sub>
 </p>
 
 ## Follow one failed command
 
-A coding agent can finish a turn with a failed command buried halfway through it. In this Codex CLI example, select a pulse to inspect the event. The spacing shows order. Each link opens that exact moment.
+Your agent says it finished. Should you merge the change? Start at the red pulse in this synthetic Codex CLI run.
 
 [**#07 · Exit 1**](https://klowndev.github.io/BloodTrace-Preview/#event-7) &nbsp;→&nbsp; [**#09 · Files changed**](https://klowndev.github.io/BloodTrace-Preview/#event-9) &nbsp;→&nbsp; [**#11 · Exit 0**](https://klowndev.github.io/BloodTrace-Preview/#event-11)
 
-The later command succeeded. Was it the same command? The recording omits command text, so that question stays open. You know where to check before trusting the result.
+A later command succeeded. Was it the same command? BloodTrace leaves command text out of the recording, so the timeline gives you a precise place to check before you trust the result.
+
+## Try it on your Mac
+
+**[Developer Preview 4](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.4)** runs on Apple silicon and targets macOS 15 or later. No Blood toolchain or agent account is needed for the offline example.
+
+> [!WARNING]
+> This test build has an ad hoc signature and no Apple notarization. Gatekeeper rejected it in testing. If macOS blocks the app, use the [browser demo](https://klowndev.github.io/BloodTrace-Preview/) and keep your security settings in place. [Apple’s guidance](https://support.apple.com/en-us/102445).
+
+1. Read the [release notes](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.4) and download `BloodTrace-0.8.0-preview.4-macos-arm64.zip` from **Assets**.
+2. Unzip it and move **BloodTrace.app** to **Applications** or **~/Applications**. Keep the app’s name.
+3. Open BloodTrace. It starts at event 7 of the offline example. Use **←** and **→** to step, **F** to jump to the first failure or **R** to replay.
+
+## Record a new run
+
+Choose **Record a run → Install shortcut → Offline demo → Copy command**. Run the command in Terminal to save the example and open its timeline.
+
+```sh
+~/.local/bin/bloodtrace record demo --open
+```
+
+Ready for your own project? Choose **Codex CLI**, **Claude Code**, **Gemini CLI** or **OpenCode** and run the suggested command from the project folder. Use a configured CLI and a project you can share with that provider. Each command starts a new session. The agent can access your project and environment, use its network connection and incur charges. Keep secrets out of the prompt, which can appear in process arguments and shell history.
+
+```sh
+~/.local/bin/bloodtrace doctor
+~/.local/bin/bloodtrace record codex "Explain this project" --open
+~/.local/bin/bloodtrace review --last --failures
+```
+
+The shortcut links to the app without changing your shell settings. **Open latest** loads your newest recording from the default folder. For runs over 1,500 events or 512 KiB, use Terminal review. It can summarize recordings up to 512 MiB and list the first eight failures.
+
+<details>
+<summary>What is saved? How do I remove BloodTrace?</summary>
+
+The recorder saves event types, results, reported timings and counts under `~/.local/state/bloodtrace/`. It omits prompt text, replies, command text and file paths from recordings. Metadata can still be sensitive. The agent’s own history and network policies apply separately.
+
+To uninstall, quit BloodTrace and move the app to the Trash. If you installed the shortcut, remove `~/.local/bin/bloodtrace` only after confirming that it links to this app. Your recordings remain in the default folder until you choose to remove them.
+
+</details>
 
 ## Explore four more runs
 
@@ -26,12 +66,10 @@ The later command succeeded. Was it the same command? The recording omits comman
 | OpenCode | [Output limit](https://klowndev.github.io/BloodTrace-Preview/#limit-5) | A tool succeeded, then a length limit cut the answer short. |
 | Codex CLI | [Interrupted turn](https://klowndev.github.io/BloodTrace-Preview/#stop-4) | A command started and its outcome is still unknown. |
 
-## What the preview includes
-
-**The browser demo** lets you explore 32 events checked against BloodTrace. Use the arrows to step through a run or copy the address of a selected event. This static page has no file upload, model connection or tracking scripts.
-
-**The private Mac app** records new agent runs locally. Its timeline keeps event types, results, reported timings and counts. Prompts, replies, commands and file paths stay out of the recording. Even metadata can be sensitive. The recorder and viewer are built with Blood. The app and its source stay private during this preview.
+The browser demo has 32 synthetic events checked against the Mac analyzer. Select any event and share its URL. The page has no file upload, model connection or tracking scripts.
 
 ## Help shape the next build
 
-[Give feedback on the demo](https://github.com/klownDEV/BloodTrace-Preview/issues/new?template=feedback.yml). Could you find the failed command and the next successful result? **Issues are public.** Use only the synthetic examples. Leave out screenshots, logs, recordings, personal details and anything from your own projects.
+[Give feedback](https://github.com/klownDEV/BloodTrace-Preview/issues/new?template=feedback.yml) on the demo or the Mac installation. **Issues are public.** Use only the synthetic examples. Leave out screenshots, logs, recordings, personal details and anything from your own projects.
+
+This repository contains the public demo, documentation and feedback form. GitHub’s automatic source archives contain those public files. The Mac app is distributed as a compiled binary and its source stays private.

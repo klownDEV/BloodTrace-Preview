@@ -1,34 +1,41 @@
 name: Preview feedback
-description: Rate the interactive demo using the supplied synthetic examples.
-title: "[Demo] Timeline feedback"
+description: Rate the public demo or the Mac preview using only the supplied examples.
+title: "[Preview] BloodTrace feedback"
 body:
   - type: markdown
     attributes:
       value: |
-        **This issue and your GitHub profile will be public.** Use only the supplied synthetic runs. Keep the preset title. Do not add attachments, prompts, logs, recordings, paths, personal data or security reports.
+        **This issue and your GitHub profile will be public.** Use only the supplied synthetic runs. Keep the preset title. Leave out attachments, prompts, logs, recordings, paths, personal data and security reports.
   - type: dropdown
     id: example
     attributes:
-      label: Which example did you explore?
+      label: What did you try?
       options:
-        - Command failure (Codex CLI)
-        - Tool error (Gemini CLI)
-        - API retry (Claude Code)
-        - Output limit (OpenCode)
-        - Interruption (Codex CLI)
-        - The page did not open
+        - Browser · command failure (Codex CLI)
+        - Browser · tool error (Gemini CLI)
+        - Browser · API retry (Claude Code)
+        - Browser · output limit (OpenCode)
+        - Browser · interruption (Codex CLI)
+        - Browser · the page did not open
+        - Mac · download or first launch
+        - Mac · offline timeline
+        - Mac · Terminal shortcut or offline recording
     validations:
       required: true
   - type: dropdown
     id: result
     attributes:
-      label: Could you tell what happened?
+      label: How far did you get?
       options:
-        - Yes, in under a minute
-        - Yes, after a minute or more
+        - I understood the event in under a minute
+        - I understood the event after a minute or more
         - I found the event but could not interpret it
         - I could not find the event
-        - I could not open the demo
+        - I could not open the browser demo
+        - macOS blocked the app
+        - I could not install the shortcut
+        - I could not record the offline demo
+        - I had another issue during setup
     validations:
       required: true
   - type: dropdown
@@ -36,6 +43,8 @@ body:
     attributes:
       label: What would help most?
       options:
+        - Apple notarization
+        - Clearer setup instructions
         - A clearer explanation of the result
         - Easier navigation between events
         - Larger controls on a phone
@@ -49,5 +58,5 @@ body:
     attributes:
       label: Before submitting
       options:
-        - label: My report uses only the public demo and includes no private information.
+        - label: My report uses only the supplied examples and includes no private information.
           required: true
