@@ -1,0 +1,69 @@
+name: Preview feedback
+description: Share a result from the synthetic BloodTrace trial
+title: "[Preview 3] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use the supplied fictional example. Keep traces, screenshots, prompts, replies, paths, credentials and logs out of this form. Report any privacy concern privately to the organizer.
+  - type: dropdown
+    id: route
+    attributes:
+      label: What did you try?
+      options:
+        - Browser demo
+        - Mac download or launch
+        - Native demo
+        - Optional install
+        - Codex CLI
+        - Claude Code
+        - Gemini CLI
+        - OpenCode
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions only
+      description: Give the BloodTrace version, OS version and browser or agent CLI version. Omit account and machine names.
+      placeholder: "Preview 3, macOS 26, Claude Code 2.1.357"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did you get?
+      options:
+        - Found the first failure in under a minute
+        - Found it in one to three minutes
+        - Found it after more than three minutes
+        - Could not find it
+        - Blocked by macOS
+        - Other task completed
+        - Other task blocked
+    validations:
+      required: true
+  - type: input
+    id: observation
+    attributes:
+      label: What happened and what did you expect?
+      description: Describe one concrete observation in your own words. Event numbers are fine.
+    validations:
+      required: true
+  - type: dropdown
+    id: repeat
+    attributes:
+      label: Would you use this on your next failed agent run?
+      options:
+        - "Yes"
+        - "Unsure"
+        - "No"
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before submitting
+      options:
+        - label: This report contains only synthetic observations and version numbers.
+          required: true

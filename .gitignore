@@ -1,0 +1,8 @@
+# Distribution repository only. Commit the four named files.
+*
+!/.gitignore
+!/README.md
+!/.github/
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/config.yml
+!/.github/ISSUE_TEMPLATE/feedback.yml
