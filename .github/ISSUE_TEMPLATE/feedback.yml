@@ -1,63 +1,47 @@
 name: Preview feedback
-description: Share a result from the synthetic BloodTrace trial
-title: "[Preview 3] "
+description: Rate the interactive demo using the supplied synthetic examples.
+title: "[Demo] Timeline feedback"
 body:
   - type: markdown
     attributes:
       value: |
-        Use the supplied fictional example. Keep traces, screenshots, prompts, replies, paths, credentials and logs out of this form. Report any privacy concern privately to the organizer.
+        **This issue and your GitHub profile will be public.** Use only the supplied synthetic runs. Keep the preset title. Do not add attachments, prompts, logs, recordings, paths, personal data or security reports.
   - type: dropdown
-    id: route
+    id: example
     attributes:
-      label: What did you try?
+      label: Which example did you explore?
       options:
-        - Browser demo
-        - Mac download or launch
-        - Native demo
-        - Optional install
-        - Codex CLI
-        - Claude Code
-        - Gemini CLI
-        - OpenCode
-    validations:
-      required: true
-  - type: input
-    id: version
-    attributes:
-      label: Versions only
-      description: Give the BloodTrace version, OS version and browser or agent CLI version. Omit account and machine names.
-      placeholder: "Preview 3, macOS 26, Claude Code 2.1.357"
+        - Command failure (Codex CLI)
+        - Tool error (Gemini CLI)
+        - API retry (Claude Code)
+        - Output limit (OpenCode)
+        - Interruption (Codex CLI)
+        - The page did not open
     validations:
       required: true
   - type: dropdown
     id: result
     attributes:
-      label: How far did you get?
+      label: Could you tell what happened?
       options:
-        - Found the first failure in under a minute
-        - Found it in one to three minutes
-        - Found it after more than three minutes
-        - Could not find it
-        - Blocked by macOS
-        - Other task completed
-        - Other task blocked
-    validations:
-      required: true
-  - type: input
-    id: observation
-    attributes:
-      label: What happened and what did you expect?
-      description: Describe one concrete observation in your own words. Event numbers are fine.
+        - Yes, in under a minute
+        - Yes, after a minute or more
+        - I found the event but could not interpret it
+        - I could not find the event
+        - I could not open the demo
     validations:
       required: true
   - type: dropdown
-    id: repeat
+    id: improvement
     attributes:
-      label: Would you use this on your next failed agent run?
+      label: What would help most?
       options:
-        - "Yes"
-        - "Unsure"
-        - "No"
+        - A clearer explanation of the result
+        - Easier navigation between events
+        - Larger controls on a phone
+        - Better keyboard navigation
+        - More examples
+        - Nothing was missing
     validations:
       required: true
   - type: checkboxes
@@ -65,5 +49,5 @@ body:
     attributes:
       label: Before submitting
       options:
-        - label: This report contains only synthetic observations and version numbers.
+        - label: My report uses only the public demo and includes no private information.
           required: true

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0c10">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>BloodTrace · Interactive flight recorder for AI coding agents</title>
+<meta name="description" content="Explore five synthetic coding agent runs. Find a command failure, a tool error, a retry, an output limit and an interruption.">
+<meta property="og:title" content="BloodTrace — The agent finished. One command failed.">
+<meta property="og:description" content="Explore five coding agent timelines. Follow a failure to the next file change and the next command result.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://klowndev.github.io/BloodTrace-Preview/replay.png">
+<meta property="og:image:alt" content="BloodTrace highlights event 07, a command that returned exit code 1.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a0c10;--card:#111419;--text:#f4f4f5;--muted:#a3aab6;--line:#282d34;--red:#ff706c;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+body{margin:0 auto;width:min(1080px,90%);background:radial-gradient(ellipse at 70% 22%,#16161e55,transparent 58%),var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+a:focus-visible,article:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px;z-index:4}
+header,footer,.brand,.github,.hero,.switch,.bar,.bar h2,.event,.steps,.jumps,.jump{display:flex;align-items:center}
+header{height:86px;gap:17px;border-bottom:1px solid var(--line)}
+.brand{gap:11px;letter-spacing:-.9px;font-size:23px}
+.brand strong{font-weight:680}
+.preview,.sample,.counter,.index,.badge,.steps span:not(.arrow),.jumps>span,.tab small,footer small,.jump b,.point b{font:500 12px/1.4 var(--mono);letter-spacing:.02em}
+.preview{font-size:11px;color:#c1c5ce;padding:4px 9px;border:1px solid #32363d;border-radius:6px;letter-spacing:0}
+.github,footer a{color:#d5d9de;gap:8px;margin-left:auto;font-size:14px;font-weight:550;min-height:44px}
+.github span,footer a span{color:var(--muted);font-size:18px}
+.github:hover,footer a:hover{color:white;text-decoration:underline;text-underline-offset:4px}
+.base{--tone:#ccd4e0;--mist:#acbddc18}
+.bad{--tone:var(--red);--mist:#ff706c21}
+.ok{--tone:#64dfb7;--mist:#64dfb71c}
+.change{--tone:#8ebafe;--mist:#8ebafe1f}
+.warn{--tone:#ffc17d;--mist:#ffc17d1c}
+.run,.detail{display:none}
+.run:has(.detail:target),body:not(:has(.detail:target)) .run.first{display:block}
+.hero{margin:40px 0 32px;justify-content:space-between;gap:24px}
+h1{font-size:clamp(2.6rem,4.6vw,3.8rem);line-height:1.04;font-weight:650;letter-spacing:-.046em;text-wrap:balance}
+em{font-style:normal;color:var(--tone)}
+.switch,.steps{gap:9px}
+.counter,.index,.jumps>span,.sample,.tab small{text-transform:uppercase;letter-spacing:.09em;font-size:11px}
+.counter{margin-right:9px;color:var(--muted);white-space:nowrap;letter-spacing:.06em}
+.counter b{color:var(--text)}
+.arrow{width:44px;height:44px;display:grid;place-items:center;line-height:1;font-family:Arial,sans-serif;font-size:21px;color:#e3e7ed;border:1px solid #343943;border-radius:11px;background:#ffffff03}
+.off{opacity:.3}
+a.arrow:hover{color:white;border-color:#626977;background:#262b34}
+.recorder{border:1px solid #30353d;border-radius:20px;background:var(--card);overflow:clip;box-shadow:0 16px 54px -20px #000b}
+.bar{gap:14px;padding:0 30px;height:60px;color:var(--muted);font-size:14px;border-bottom:1px solid var(--line)}
+.bar h2{color:#e6e9ef;font-size:15px;letter-spacing:-.01em;gap:11px}
+.bar h2:after{content:"";width:1px;height:14px;background:#393e45;margin-left:4px}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--tone);box-shadow:0 0 12px var(--mist)}
+.sample{margin-left:auto;color:var(--muted)}
+.track{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:0 16px;background-color:#0d1015;background-image:linear-gradient(to bottom,#ffffff09 1px,transparent 1px),linear-gradient(to right,#ffffff07 1px,transparent 1px);background-size:100% 32px,32px 100%;background-position:center center;background-clip:padding-box;box-shadow:inset 0 0 36px #080a0d77}
+.point{position:relative;display:grid;justify-items:center;isolation:isolate;height:172px;--ink:var(--tone)}
+.point.base{--ink:#687484}
+.point svg{position:absolute;inset:2% 0 auto;height:75%;width:100%;stroke:var(--selected,var(--ink));stroke-width:1.8px;fill:none;stroke-linejoin:round;overflow:visible}
+.point:not(.base) svg{filter:drop-shadow(0 0 5px var(--mist));stroke-width:2.2}
+.point b{position:absolute;bottom:15px;font-size:12px;color:var(--selected,#9ba5b5);font-weight:var(--weight,450);border-radius:6px;padding:4px 8px;background:var(--halo,transparent)}
+.point i{position:absolute;bottom:50px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.point:before,.point:after{content:"";position:absolute;opacity:var(--active,0);inset:0;pointer-events:none;z-index:-1}
+.point:before{background:linear-gradient(180deg,var(--mist),transparent);border-top:2px solid var(--tone)}
+.point:after{left:50%;bottom:52px;width:0;border-left:1px dashed var(--tone);mask-image:linear-gradient(#0007,transparent 48%,#0007)}
+.point:hover{background:#ffffff07}
+.point:hover,.jump:hover,.tab:hover{cursor:pointer}
+.point:hover b{color:var(--tone)}
+.point:focus-visible{outline-offset:-4px}
+.readout{border-block:1px solid var(--line);padding:26px 30px}
+.detail:target,body:not(:has(.detail:target)) .detail.primary{display:grid;grid-template-columns:1fr auto;column-gap:40px;row-gap:8px;align-items:center;scroll-margin-top:100vh}
+.detail:focus{outline:none}
+.detail:focus-visible h3{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--tone)}
+.event{gap:13px;flex-wrap:wrap}
+.index{color:var(--tone);font-weight:650}
+h3{font-size:23px;font-weight:610;line-height:1.25;letter-spacing:-.03em}
+.badge{color:var(--tone);background:var(--mist);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.detail p{color:#b4bdcb;font-size:15.5px;line-height:1.55;max-width:68ch;min-height:3.1em}
+.steps{grid-column:2;grid-row:1/3;gap:13px}
+.steps span:not(.arrow){white-space:nowrap;color:#cbd1db}
+.steps small{font-size:inherit;color:#7e899b}
+.jumps{padding:10px 30px;gap:12px;flex-wrap:wrap}
+.jumps>span{color:var(--muted);margin-right:5px}
+.jump{border:1px solid var(--outline,transparent);background:var(--halo,transparent);border-radius:8px;color:#d4d8df;gap:8px;font-size:14px;min-height:44px;padding:7px 12px}
+.jump:hover{background:var(--mist)}
+.jump b{color:var(--tone)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);margin:26px 0 0;gap:10px}
+.tab{padding:16px 18px;font-size:15px;font-weight:550;border-radius:12px;border:1px solid var(--outline,#262b33);letter-spacing:-.015em;color:var(--selected,#d7dce4);background:var(--halo,#11141988)}
+.tab:hover{border-color:var(--tone)}
+.tab small{display:block;color:#a6afbd;font-size:10px;margin-bottom:5px;letter-spacing:.08em}
+footer{gap:16px;justify-content:space-between;color:var(--muted);font-size:13px;margin:36px 0 0;padding:16px 0 26px;border-top:1px solid var(--line)}
+footer small{letter-spacing:0}
+footer a{margin:0;display:inline-flex;align-items:center}
+@media(min-width:1000px) and (max-height:820px){
+header{height:72px}.hero{margin:26px 0}h1{font-size:50px}.point{height:146px}.point i{bottom:42px}.point b{bottom:9px}.point:after{bottom:42px}.readout{padding-block:20px}.tabs{margin-top:20px}.tab{padding-block:12px}footer{margin-top:24px}
+}
+@media(max-width:980px){
+body{width:94%}.detail:target,body:not(:has(.detail:target)) .detail.primary{column-gap:16px}
+.steps{gap:8px}.jump{padding:6px 9px}.jumps{gap:6px}.tab{padding:14px 12px;font-size:14px}.bar,.readout,.jumps{padding-inline:22px}
+}
+@media(max-width:800px){
+header{height:72px}.hero{margin:28px 0;gap:14px}h1{font-size:36px}.counter{display:none}
+.jumps>span{display:none}.jumps{justify-content:space-between}
+.point{height:142px}.point b{bottom:9px}.point i{bottom:43px}.point:after{bottom:42px}
+h3{font-size:20px}.event{gap:10px}.tab{padding:12px 9px;font-size:13px}.steps span:not(.arrow){display:none}.jump{gap:5px;font-size:13px}.detail p{font-size:15px}
+}
+@media(max-width:690px){
+body{width:auto;margin:0 16px}header{height:64px;gap:10px}.brand{font-size:20px;gap:8px}.brand svg{width:32px;height:32px}
+.preview{font-size:10px;border:none;padding:0}.github{font-size:13px;gap:5px}
+.hero{margin:24px 0 22px;gap:8px}.switch{display:none}h1{font-size:clamp(1.6rem,7.5vw,2.4rem);line-height:1.1}
+.bar{height:49px;gap:10px;font-size:13px}.bar h2{font-size:14px;gap:8px}.sample>span{display:none}.sample{font-size:10px;letter-spacing:.03em}.bar i{width:7px;height:7px}.recorder{border-radius:15px}
+.bar,.readout,.jumps{padding-inline:16px}.track{padding-inline:5px;background-size:100% 24px,24px 100%}
+.point{height:116px}.point b{font-size:11px;padding:4px}.point i{bottom:35px;width:4px;height:4px}.point:after{bottom:35px}.point b{bottom:7px}
+.point svg{height:63%;top:5%;stroke-width:1.35px}.point:not(.base) svg{stroke-width:1.7px}
+.readout{padding-block:16px}.detail:target,body:not(:has(.detail:target)) .detail.primary{grid-template-columns:1fr;gap:10px}
+.event{display:grid;grid-template-columns:1fr auto;gap:3px}.badge{grid-column:2;grid-row:1/3}.index{font-size:10px}
+.detail p{font-size:14.5px;min-height:4.65em;line-height:1.5}.steps{grid-column:1;grid-row:3;justify-content:space-between;margin-top:3px}
+.steps span:not(.arrow){display:inline}.steps .arrow{width:27%;height:44px}.jumps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-block:12px}
+.jump{background:var(--halo,#171b21);border-color:var(--outline,#282d35);min-height:44px;gap:7px;justify-content:center;padding:6px 1px}
+.tabs{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:18px}.tab{padding:11px 14px;font-size:14px}.tab:last-child,.jump:last-child:nth-child(even){grid-column:1/-1}
+.tab:last-child{display:flex;align-items:center;gap:14px}.tab:last-child small{margin-bottom:0}
+footer{display:flex;flex-wrap:wrap;gap:4px 12px;padding:12px 0 24px;margin-top:24px;font-size:12px}footer span:nth-child(2){order:3}footer a{font-size:13px}footer small{font-size:11px}
+}
+@media(max-width:365px){
+body{margin:0 10px}.preview{display:none}.bar,.readout,.jumps{padding-inline:12px}.jump{font-size:12px}.jump b{font-size:11px}.track{padding-inline:0}.point b{font-size:10px;padding:4px 2px}.sample{letter-spacing:0}.event h3{font-size:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+a,.point b{transition:background-color .15s,color .15s,border-color .15s}
+@keyframes reveal{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+.detail:target{animation:reveal .16s ease-out}
+}
+
+body:has(#event-1:target) .p-event-1,
+body:has(#event-2:target) .p-event-2,
+body:has(#event-3:target) .p-event-3,
+body:has(#event-4:target) .p-event-4,
+body:has(#event-5:target) .p-event-5,
+body:has(#event-6:target) .p-event-6,
+body:has(#event-7:target) .p-event-7,
+body:has(#event-8:target) .p-event-8,
+body:has(#event-9:target) .p-event-9,
+body:has(#event-10:target) .p-event-10,
+body:has(#event-11:target) .p-event-11,
+body:has(#event-12:target) .p-event-12,
+body:has(#event-13:target) .p-event-13,
+body:has(#run-command .detail:target) #tab-command,
+body:has(#tool-1:target) .p-tool-1,
+body:has(#tool-2:target) .p-tool-2,
+body:has(#tool-3:target) .p-tool-3,
+body:has(#tool-4:target) .p-tool-4,
+body:has(#tool-5:target) .p-tool-5,
+body:has(#run-tool .detail:target) #tab-tool,
+body:has(#retry-1:target) .p-retry-1,
+body:has(#retry-2:target) .p-retry-2,
+body:has(#retry-3:target) .p-retry-3,
+body:has(#retry-4:target) .p-retry-4,
+body:has(#retry-5:target) .p-retry-5,
+body:has(#run-retry .detail:target) #tab-retry,
+body:has(#limit-1:target) .p-limit-1,
+body:has(#limit-2:target) .p-limit-2,
+body:has(#limit-3:target) .p-limit-3,
+body:has(#limit-4:target) .p-limit-4,
+body:has(#limit-5:target) .p-limit-5,
+body:has(#run-limit .detail:target) #tab-limit,
+body:has(#stop-1:target) .p-stop-1,
+body:has(#stop-2:target) .p-stop-2,
+body:has(#stop-3:target) .p-stop-3,
+body:has(#stop-4:target) .p-stop-4,
+body:has(#run-stop .detail:target) #tab-stop,
+body:not(:has(.detail:target)) :is(.primary,.tab.first){--active:1;--selected:var(--tone);--outline:var(--tone);--halo:var(--mist);--weight:600}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">
+<svg aria-hidden="true" viewBox="0 0 42 42" width="38" height="38"><rect x="1" y="1" width="40" height="40" rx="12" fill="#ff625d"/><path fill="none" stroke="#1b0e13" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" d="M7.5 22H13L16 16L20 30L25 10L28 22H34.5"/></svg>
+<strong>BloodTrace</strong>
+</div>
+<span class="preview">Developer Preview</span>
+<a class="github" href="https://github.com/klownDEV/BloodTrace-Preview">GitHub <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+<section class="run bad first" id="run-command" aria-labelledby="story-command">
+<div class="hero"><h1 id="story-command">The agent finished.<br><em>One command failed.</em></h1><nav class="switch" aria-label="Switch example"><span class="counter">Run <b>01</b> / 05</span><a class="arrow" aria-label="Previous example" href="#stop-4">←</a><a class="arrow" aria-label="Next example" href="#tool-3">→</a></nav></div>
+<div class="recorder"><div class="bar"><h2><i></i>Codex CLI</h2><span>13 events</span><span class="sample">Synthetic run<span> · Select an event</span></span></div>
+<nav class="track wide" aria-label="Timeline in event order"><a class="point base p-event-1" href="#event-1" aria-label="Event 01 · Session opened" title="01 · Session opened"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>01</b></a>
+<a class="point base p-event-2" href="#event-2" aria-label="Event 02 · Turn started" title="02 · Turn started"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>02</b></a>
+<a class="point base p-event-3" href="#event-3" aria-label="Event 03 · Agent message" title="03 · Agent message"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H28L40 53 51 44 60 53 70 50H100"/></svg><i></i><b>03</b></a>
+<a class="point base p-event-4" href="#event-4" aria-label="Event 04 · Command started" title="04 · Command started"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>04</b></a>
+<a class="point ok p-event-5" href="#event-5" aria-label="Event 05 · Command succeeded" title="05 · Command succeeded"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H25L32 46 39 56 48 27 58 67 65 46 72 50H100"/></svg><i></i><b>05</b></a>
+<a class="point base p-event-6" href="#event-6" aria-label="Event 06 · Command started" title="06 · Command started"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>06</b></a>
+<a class="point bad p-event-7 primary" href="#event-7" aria-label="Event 07 · Command failed" title="07 · Command failed"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H17L24 42 32 61 43 12 55 80 66 36 76 54 83 50H100"/></svg><i></i><b>07</b></a>
+<a class="point base p-event-8" href="#event-8" aria-label="Event 08 · Reasoning recorded" title="08 · Reasoning recorded"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H28L40 53 51 44 60 53 70 50H100"/></svg><i></i><b>08</b></a>
+<a class="point change p-event-9" href="#event-9" aria-label="Event 09 · Files changed" title="09 · Files changed"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H23L35 40 45 58 56 35 65 56 75 50H100"/></svg><i></i><b>09</b></a>
+<a class="point base p-event-10" href="#event-10" aria-label="Event 10 · Command started" title="10 · Command started"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>10</b></a>
+<a class="point ok p-event-11" href="#event-11" aria-label="Event 11 · Command succeeded" title="11 · Command succeeded"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H25L32 46 39 56 48 27 58 67 65 46 72 50H100"/></svg><i></i><b>11</b></a>
+<a class="point base p-event-12" href="#event-12" aria-label="Event 12 · Agent message" title="12 · Agent message"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H28L40 53 51 44 60 53 70 50H100"/></svg><i></i><b>12</b></a>
+<a class="point ok p-event-13" href="#event-13" aria-label="Event 13 · Turn completed" title="13 · Turn completed"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H25L32 46 39 56 48 27 58 67 65 46 72 50H100"/></svg><i></i><b>13</b></a>
+</nav>
+<div class="readout"><article tabindex="-1" class="detail base p-event-1" id="event-1" aria-label="Event 01 of 13, Session opened"><div class="event"><span class="index">Event 01</span><h3>Session opened</h3><span class="badge">Start</span></div><p>Codex opened a session. The recorder keeps the event and drops the session ID.</p><nav class="steps" aria-label="Step through events"><span class="arrow off" aria-hidden="true">←</span><span>01 <small>/</small> 13</span><a class="arrow" href="#event-2" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-event-2" id="event-2" aria-label="Event 02 of 13, Turn started"><div class="event"><span class="index">Event 02</span><h3>Turn started</h3><span class="badge">Start</span></div><p>A turn groups the work that follows. The prompt stays out of the recording.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-1" aria-label="Previous event" title="Previous event">←</a><span>02 <small>/</small> 13</span><a class="arrow" href="#event-3" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-event-3" id="event-3" aria-label="Event 03 of 13, Agent message"><div class="event"><span class="index">Event 03</span><h3>Agent message</h3><span class="badge">Done</span></div><p>The agent sent a message before running a command. Its words are omitted.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-2" aria-label="Previous event" title="Previous event">←</a><span>03 <small>/</small> 13</span><a class="arrow" href="#event-4" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-event-4" id="event-4" aria-label="Event 04 of 13, Command started"><div class="event"><span class="index">Event 04</span><h3>Command started</h3><span class="badge">Start</span></div><p>The first command began. Step forward to check how it ended.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-3" aria-label="Previous event" title="Previous event">←</a><span>04 <small>/</small> 13</span><a class="arrow" href="#event-5" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail ok p-event-5" id="event-5" aria-label="Event 05 of 13, Command succeeded"><div class="event"><span class="index">Event 05</span><h3>Command succeeded</h3><span class="badge">Exit 0</span></div><p>The first command returned exit code 0. The turn is still in progress.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-4" aria-label="Previous event" title="Previous event">←</a><span>05 <small>/</small> 13</span><a class="arrow" href="#event-6" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-event-6" id="event-6" aria-label="Event 06 of 13, Command started"><div class="event"><span class="index">Event 06</span><h3>Command started</h3><span class="badge">Start</span></div><p>A second command began. Its exit code arrives in the next event.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-5" aria-label="Previous event" title="Previous event">←</a><span>06 <small>/</small> 13</span><a class="arrow" href="#event-7" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail bad p-event-7 primary" id="event-7" aria-label="Event 07 of 13, Command failed"><div class="event"><span class="index">Event 07</span><h3>Command failed</h3><span class="badge">Exit 1</span></div><p>The second command returned exit code 1. Follow the file change at #09, then check the next result at #11.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-6" aria-label="Previous event" title="Previous event">←</a><span>07 <small>/</small> 13</span><a class="arrow" href="#event-8" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-event-8" id="event-8" aria-label="Event 08 of 13, Reasoning recorded"><div class="event"><span class="index">Event 08</span><h3>Reasoning recorded</h3><span class="badge">Done</span></div><p>The agent reported a reasoning step after the failure. Its contents stay out of the trace.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-7" aria-label="Previous event" title="Previous event">←</a><span>08 <small>/</small> 13</span><a class="arrow" href="#event-9" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail change p-event-9" id="event-9" aria-label="Event 09 of 13, Files changed"><div class="event"><span class="index">Event 09</span><h3>Files changed</h3><span class="badge">Files</span></div><p>The agent reported a file change between two command results. The trace omits paths and file contents.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-8" aria-label="Previous event" title="Previous event">←</a><span>09 <small>/</small> 13</span><a class="arrow" href="#event-10" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-event-10" id="event-10" aria-label="Event 10 of 13, Command started"><div class="event"><span class="index">Event 10</span><h3>Command started</h3><span class="badge">Start</span></div><p>A third command began after the file change. The trace omits the command text.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-9" aria-label="Previous event" title="Previous event">←</a><span>10 <small>/</small> 13</span><a class="arrow" href="#event-11" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail ok p-event-11" id="event-11" aria-label="Event 11 of 13, Command succeeded"><div class="event"><span class="index">Event 11</span><h3>Command succeeded</h3><span class="badge">Exit 0</span></div><p>The later command returned exit code 0. The timeline alone cannot prove it was a retry or that the change fixed the issue.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-10" aria-label="Previous event" title="Previous event">←</a><span>11 <small>/</small> 13</span><a class="arrow" href="#event-12" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-event-12" id="event-12" aria-label="Event 12 of 13, Agent message"><div class="event"><span class="index">Event 12</span><h3>Agent message</h3><span class="badge">Done</span></div><p>The agent sent another message after the successful command. The reply itself is omitted.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-11" aria-label="Previous event" title="Previous event">←</a><span>12 <small>/</small> 13</span><a class="arrow" href="#event-13" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail ok p-event-13" id="event-13" aria-label="Event 13 of 13, Turn completed"><div class="event"><span class="index">Event 13</span><h3>Turn completed</h3><span class="badge">Done</span></div><p>Codex reported 1,200 input and 440 output tokens. The completed turn still contains a failed command at #07.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#event-12" aria-label="Previous event" title="Previous event">←</a><span>13 <small>/</small> 13</span><span class="arrow off" aria-hidden="true">→</span></nav></article>
+</div><nav aria-label="Key events" class="jumps"><span>Jump to</span><a class="jump bad p-event-7 primary" href="#event-7"><b>#07</b> First failure</a><a class="jump change p-event-9" href="#event-9"><b>#09</b> File change</a><a class="jump ok p-event-11" href="#event-11"><b>#11</b> Later success</a><a class="jump ok p-event-13" href="#event-13"><b>#13</b> Turn end</a></nav></div></section>
+<section class="run bad" id="run-tool" aria-labelledby="story-tool">
+<div class="hero"><h1 id="story-tool">The turn succeeded.<br><em>A tool returned an error.</em></h1><nav class="switch" aria-label="Switch example"><span class="counter">Run <b>02</b> / 05</span><a class="arrow" aria-label="Previous example" href="#event-7">←</a><a class="arrow" aria-label="Next example" href="#retry-3">→</a></nav></div>
+<div class="recorder"><div class="bar"><h2><i></i>Gemini CLI</h2><span>5 events</span><span class="sample">Synthetic run<span> · Select an event</span></span></div>
+<nav class="track" aria-label="Timeline in event order"><a class="point base p-tool-1" href="#tool-1" aria-label="Event 01 · Session opened" title="01 · Session opened"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>01</b></a>
+<a class="point base p-tool-2" href="#tool-2" aria-label="Event 02 · Tool requested" title="02 · Tool requested"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>02</b></a>
+<a class="point bad p-tool-3 primary" href="#tool-3" aria-label="Event 03 · Tool failed" title="03 · Tool failed"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H17L24 42 32 61 43 12 55 80 66 36 76 54 83 50H100"/></svg><i></i><b>03</b></a>
+<a class="point base p-tool-4" href="#tool-4" aria-label="Event 04 · Agent update" title="04 · Agent update"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H28L40 53 51 44 60 53 70 50H100"/></svg><i></i><b>04</b></a>
+<a class="point ok p-tool-5" href="#tool-5" aria-label="Event 05 · Turn completed" title="05 · Turn completed"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H25L32 46 39 56 48 27 58 67 65 46 72 50H100"/></svg><i></i><b>05</b></a>
+</nav>
+<div class="readout"><article tabindex="-1" class="detail base p-tool-1" id="tool-1" aria-label="Event 01 of 5, Session opened"><div class="event"><span class="index">Event 01</span><h3>Session opened</h3><span class="badge">Start</span></div><p>Gemini started a new session. The trace begins here, with no earlier conversation.</p><nav class="steps" aria-label="Step through events"><span class="arrow off" aria-hidden="true">←</span><span>01 <small>/</small> 05</span><a class="arrow" href="#tool-2" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-tool-2" id="tool-2" aria-label="Event 02 of 5, Tool requested"><div class="event"><span class="index">Event 02</span><h3>Tool requested</h3><span class="badge">Start</span></div><p>Gemini requested a tool. Its name and arguments are omitted from this recording.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#tool-1" aria-label="Previous event" title="Previous event">←</a><span>02 <small>/</small> 05</span><a class="arrow" href="#tool-3" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail bad p-tool-3 primary" id="tool-3" aria-label="Event 03 of 5, Tool failed"><div class="event"><span class="index">Event 03</span><h3>Tool failed</h3><span class="badge">Error</span></div><p>The tool reported an error. Jump to the turn result to see why checking only the final status would miss it.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#tool-2" aria-label="Previous event" title="Previous event">←</a><span>03 <small>/</small> 05</span><a class="arrow" href="#tool-4" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-tool-4" id="tool-4" aria-label="Event 04 of 5, Agent update"><div class="event"><span class="index">Event 04</span><h3>Agent update</h3><span class="badge">Update</span></div><p>The agent continued after the tool error. A new message does not establish that the tool succeeded.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#tool-3" aria-label="Previous event" title="Previous event">←</a><span>04 <small>/</small> 05</span><a class="arrow" href="#tool-5" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail ok p-tool-5" id="tool-5" aria-label="Event 05 of 5, Turn completed"><div class="event"><span class="index">Event 05</span><h3>Turn completed</h3><span class="badge">950 ms</span></div><p>Gemini reported success for the turn after 950 ms. The tool failure at #03 is still part of the run.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#tool-4" aria-label="Previous event" title="Previous event">←</a><span>05 <small>/</small> 05</span><span class="arrow off" aria-hidden="true">→</span></nav></article>
+</div><nav aria-label="Key events" class="jumps"><span>Jump to</span><a class="jump base p-tool-2" href="#tool-2"><b>#02</b> Request</a><a class="jump bad p-tool-3 primary" href="#tool-3"><b>#03</b> Tool error</a><a class="jump ok p-tool-5" href="#tool-5"><b>#05</b> Turn result</a></nav></div></section>
+<section class="run warn" id="run-retry" aria-labelledby="story-retry">
+<div class="hero"><h1 id="story-retry">The request ran again.<br><em>One retry, one session.</em></h1><nav class="switch" aria-label="Switch example"><span class="counter">Run <b>03</b> / 05</span><a class="arrow" aria-label="Previous example" href="#tool-3">←</a><a class="arrow" aria-label="Next example" href="#limit-5">→</a></nav></div>
+<div class="recorder"><div class="bar"><h2><i></i>Claude Code</h2><span>5 events</span><span class="sample">Synthetic run<span> · Select an event</span></span></div>
+<nav class="track" aria-label="Timeline in event order"><a class="point base p-retry-1" href="#retry-1" aria-label="Event 01 · Session opened" title="01 · Session opened"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>01</b></a>
+<a class="point base p-retry-2" href="#retry-2" aria-label="Event 02 · Reasoning update" title="02 · Reasoning update"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H28L40 53 51 44 60 53 70 50H100"/></svg><i></i><b>02</b></a>
+<a class="point warn p-retry-3 primary" href="#retry-3" aria-label="Event 03 · API retry" title="03 · API retry"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H21L29 37 40 61 55 23 68 70 76 44 82 50H100"/></svg><i></i><b>03</b></a>
+<a class="point base p-retry-4" href="#retry-4" aria-label="Event 04 · Agent message" title="04 · Agent message"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H28L40 53 51 44 60 53 70 50H100"/></svg><i></i><b>04</b></a>
+<a class="point ok p-retry-5" href="#retry-5" aria-label="Event 05 · Turn completed" title="05 · Turn completed"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H25L32 46 39 56 48 27 58 67 65 46 72 50H100"/></svg><i></i><b>05</b></a>
+</nav>
+<div class="readout"><article tabindex="-1" class="detail base p-retry-1" id="retry-1" aria-label="Event 01 of 5, Session opened"><div class="event"><span class="index">Event 01</span><h3>Session opened</h3><span class="badge">Start</span></div><p>Claude Code started a session. The retry later in the run belongs to this same session.</p><nav class="steps" aria-label="Step through events"><span class="arrow off" aria-hidden="true">←</span><span>01 <small>/</small> 05</span><a class="arrow" href="#retry-2" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-retry-2" id="retry-2" aria-label="Event 02 of 5, Reasoning update"><div class="event"><span class="index">Event 02</span><h3>Reasoning update</h3><span class="badge">Update</span></div><p>A progress event arrived. BloodTrace records the update without the reasoning text.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#retry-1" aria-label="Previous event" title="Previous event">←</a><span>02 <small>/</small> 05</span><a class="arrow" href="#retry-3" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail warn p-retry-3 primary" id="retry-3" aria-label="Event 03 of 5, API retry"><div class="event"><span class="index">Event 03</span><h3>API retry</h3><span class="badge">Retry</span></div><p>Claude Code reported a retry. The original turn continues, and the trace shows no failed tool call.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#retry-2" aria-label="Previous event" title="Previous event">←</a><span>03 <small>/</small> 05</span><a class="arrow" href="#retry-4" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-retry-4" id="retry-4" aria-label="Event 04 of 5, Agent message"><div class="event"><span class="index">Event 04</span><h3>Agent message</h3><span class="badge">Done</span></div><p>An agent message arrived after the retry. Its contents stay out of the recording.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#retry-3" aria-label="Previous event" title="Previous event">←</a><span>04 <small>/</small> 05</span><a class="arrow" href="#retry-5" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail ok p-retry-5" id="retry-5" aria-label="Event 05 of 5, Turn completed"><div class="event"><span class="index">Event 05</span><h3>Turn completed</h3><span class="badge">900 ms</span></div><p>Claude Code reported a 900 ms turn. The retry is still visible, so you can distinguish it from a new session.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#retry-4" aria-label="Previous event" title="Previous event">←</a><span>05 <small>/</small> 05</span><span class="arrow off" aria-hidden="true">→</span></nav></article>
+</div><nav aria-label="Key events" class="jumps"><span>Jump to</span><a class="jump base p-retry-1" href="#retry-1"><b>#01</b> Session start</a><a class="jump warn p-retry-3 primary" href="#retry-3"><b>#03</b> API retry</a><a class="jump ok p-retry-5" href="#retry-5"><b>#05</b> Turn end</a></nav></div></section>
+<section class="run warn" id="run-limit" aria-labelledby="story-limit">
+<div class="hero"><h1 id="story-limit">The tool succeeded.<br><em>The answer was cut short.</em></h1><nav class="switch" aria-label="Switch example"><span class="counter">Run <b>04</b> / 05</span><a class="arrow" aria-label="Previous example" href="#retry-3">←</a><a class="arrow" aria-label="Next example" href="#stop-4">→</a></nav></div>
+<div class="recorder"><div class="bar"><h2><i></i>OpenCode</h2><span>5 events</span><span class="sample">Synthetic run<span> · Select an event</span></span></div>
+<nav class="track" aria-label="Timeline in event order"><a class="point base p-limit-1" href="#limit-1" aria-label="Event 01 · Step started" title="01 · Step started"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>01</b></a>
+<a class="point ok p-limit-2" href="#limit-2" aria-label="Event 02 · Tool succeeded" title="02 · Tool succeeded"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H25L32 46 39 56 48 27 58 67 65 46 72 50H100"/></svg><i></i><b>02</b></a>
+<a class="point base p-limit-3" href="#limit-3" aria-label="Event 03 · Step completed" title="03 · Step completed"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H28L40 53 51 44 60 53 70 50H100"/></svg><i></i><b>03</b></a>
+<a class="point base p-limit-4" href="#limit-4" aria-label="Event 04 · Step started" title="04 · Step started"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>04</b></a>
+<a class="point warn p-limit-5 primary" href="#limit-5" aria-label="Event 05 · Output limit reached" title="05 · Output limit reached"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H21L29 37 40 61 55 23 68 70 76 44 82 50H100"/></svg><i></i><b>05</b></a>
+</nav>
+<div class="readout"><article tabindex="-1" class="detail base p-limit-1" id="limit-1" aria-label="Event 01 of 5, Step started"><div class="event"><span class="index">Event 01</span><h3>Step started</h3><span class="badge">Start</span></div><p>OpenCode began a step. Several steps can contribute to one answer.</p><nav class="steps" aria-label="Step through events"><span class="arrow off" aria-hidden="true">←</span><span>01 <small>/</small> 05</span><a class="arrow" href="#limit-2" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail ok p-limit-2" id="limit-2" aria-label="Event 02 of 5, Tool succeeded"><div class="event"><span class="index">Event 02</span><h3>Tool succeeded</h3><span class="badge">150 ms</span></div><p>The tool reported a duration of 150 ms. This result applies to the tool alone.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#limit-1" aria-label="Previous event" title="Previous event">←</a><span>02 <small>/</small> 05</span><a class="arrow" href="#limit-3" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-limit-3" id="limit-3" aria-label="Event 03 of 5, Step completed"><div class="event"><span class="index">Event 03</span><h3>Step completed</h3><span class="badge">Done</span></div><p>OpenCode finished a tool step. The model still has another step to take.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#limit-2" aria-label="Previous event" title="Previous event">←</a><span>03 <small>/</small> 05</span><a class="arrow" href="#limit-4" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-limit-4" id="limit-4" aria-label="Event 04 of 5, Step started"><div class="event"><span class="index">Event 04</span><h3>Step started</h3><span class="badge">Start</span></div><p>Another generation step began. Check the last event to see why it ended.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#limit-3" aria-label="Previous event" title="Previous event">←</a><span>04 <small>/</small> 05</span><a class="arrow" href="#limit-5" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail warn p-limit-5 primary" id="limit-5" aria-label="Event 05 of 5, Output limit reached"><div class="event"><span class="index">Event 05</span><h3>Output limit reached</h3><span class="badge">Limit</span></div><p>OpenCode reported a length limit. Check for an incomplete answer even though the earlier tool succeeded.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#limit-4" aria-label="Previous event" title="Previous event">←</a><span>05 <small>/</small> 05</span><span class="arrow off" aria-hidden="true">→</span></nav></article>
+</div><nav aria-label="Key events" class="jumps"><span>Jump to</span><a class="jump ok p-limit-2" href="#limit-2"><b>#02</b> Tool result</a><a class="jump base p-limit-3" href="#limit-3"><b>#03</b> Step end</a><a class="jump warn p-limit-5 primary" href="#limit-5"><b>#05</b> Output limit</a></nav></div></section>
+<section class="run warn" id="run-stop" aria-labelledby="story-stop">
+<div class="hero"><h1 id="story-stop">A command started.<br><em>Its result is unknown.</em></h1><nav class="switch" aria-label="Switch example"><span class="counter">Run <b>05</b> / 05</span><a class="arrow" aria-label="Previous example" href="#limit-5">←</a><a class="arrow" aria-label="Next example" href="#event-7">→</a></nav></div>
+<div class="recorder"><div class="bar"><h2><i></i>Codex CLI</h2><span>4 events</span><span class="sample">Synthetic run<span> · Select an event</span></span></div>
+<nav class="track" aria-label="Timeline in event order"><a class="point base p-stop-1" href="#stop-1" aria-label="Event 01 · Session opened" title="01 · Session opened"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>01</b></a>
+<a class="point base p-stop-2" href="#stop-2" aria-label="Event 02 · Turn started" title="02 · Turn started"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>02</b></a>
+<a class="point base p-stop-3" href="#stop-3" aria-label="Event 03 · Command started" title="03 · Command started"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H27L35 46 44 55 53 39 61 54 68 50H100"/></svg><i></i><b>03</b></a>
+<a class="point warn p-stop-4 primary" href="#stop-4" aria-label="Event 04 · Turn interrupted" title="04 · Turn interrupted"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 50H21L29 37 40 61 55 23 68 70 76 44 82 50H100"/></svg><i></i><b>04</b></a>
+</nav>
+<div class="readout"><article tabindex="-1" class="detail base p-stop-1" id="stop-1" aria-label="Event 01 of 4, Session opened"><div class="event"><span class="index">Event 01</span><h3>Session opened</h3><span class="badge">Start</span></div><p>A new Codex session began. No previous session is included.</p><nav class="steps" aria-label="Step through events"><span class="arrow off" aria-hidden="true">←</span><span>01 <small>/</small> 04</span><a class="arrow" href="#stop-2" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-stop-2" id="stop-2" aria-label="Event 02 of 4, Turn started"><div class="event"><span class="index">Event 02</span><h3>Turn started</h3><span class="badge">Start</span></div><p>The turn began before the interruption. No turn completion appears in this recording.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#stop-1" aria-label="Previous event" title="Previous event">←</a><span>02 <small>/</small> 04</span><a class="arrow" href="#stop-3" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail base p-stop-3" id="stop-3" aria-label="Event 03 of 4, Command started"><div class="event"><span class="index">Event 03</span><h3>Command started</h3><span class="badge">Start</span></div><p>The agent started a command. This is the last operation before the recording reports an interruption.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#stop-2" aria-label="Previous event" title="Previous event">←</a><span>03 <small>/</small> 04</span><a class="arrow" href="#stop-4" aria-label="Next event" title="Next event">→</a></nav></article>
+<article tabindex="-1" class="detail warn p-stop-4 primary" id="stop-4" aria-label="Event 04 of 4, Turn interrupted"><div class="event"><span class="index">Event 04</span><h3>Turn interrupted</h3><span class="badge">Unknown</span></div><p>Codex reported an interruption before a command result arrived. Check the working state before running the command again.</p><nav class="steps" aria-label="Step through events"><a class="arrow" href="#stop-3" aria-label="Previous event" title="Previous event">←</a><span>04 <small>/</small> 04</span><span class="arrow off" aria-hidden="true">→</span></nav></article>
+</div><nav aria-label="Key events" class="jumps"><span>Jump to</span><a class="jump base p-stop-2" href="#stop-2"><b>#02</b> Turn start</a><a class="jump base p-stop-3" href="#stop-3"><b>#03</b> Last command</a><a class="jump warn p-stop-4 primary" href="#stop-4"><b>#04</b> Interruption</a></nav></div></section>
+<nav class="tabs" aria-label="All five examples"><a class="tab bad first" id="tab-command" href="#event-7"><small>Codex CLI</small>Command failure</a>
+<a class="tab bad" id="tab-tool" href="#tool-3"><small>Gemini CLI</small>Tool error</a>
+<a class="tab warn" id="tab-retry" href="#retry-3"><small>Claude Code</small>API retry</a>
+<a class="tab warn" id="tab-limit" href="#limit-5"><small>OpenCode</small>Output limit</a>
+<a class="tab warn" id="tab-stop" href="#stop-4"><small>Codex CLI</small>Interruption</a>
+</nav>
+
+</main>
+<footer><span>BloodTrace <small>0.8.0-preview.3</small></span><span>Flight recorder for AI coding agents</span>
+<a href="https://github.com/klownDEV/BloodTrace-Preview/issues/new?template=feedback.yml">Give feedback <span aria-hidden="true">↗</span></a></footer>
+</body>
+</html>

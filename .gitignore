@@ -1,4 +1,4 @@
-# Distribution repository only. Commit the four named files.
+# Public preview only. Include new files by explicit name.
 *
 !/.gitignore
 !/README.md
@@ -6,3 +6,7 @@
 !/.github/ISSUE_TEMPLATE/
 !/.github/ISSUE_TEMPLATE/config.yml
 !/.github/ISSUE_TEMPLATE/feedback.yml
+!/docs/
+!/docs/.nojekyll
+!/docs/index.html
+!/docs/replay.png
