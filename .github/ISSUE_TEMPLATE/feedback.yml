@@ -16,10 +16,12 @@ body:
         - Browser · API retry (Claude Code)
         - Browser · output limit (OpenCode)
         - Browser · interruption (Codex CLI)
+        - Browser · failed child under a successful parent
         - Browser · the page did not open
         - Mac · download or first launch
         - Mac · offline timeline
         - Mac · Terminal shortcut or offline recording
+        - Mac · Subprocesses example (false then true)
     validations:
       required: true
   - type: dropdown
