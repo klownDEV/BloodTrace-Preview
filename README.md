@@ -7,11 +7,11 @@ Find the failed command, see what changed next and check how the run ended.</p>
 <p align="center">
   <strong><a href="https://klowndev.github.io/BloodTrace-Preview/">Try the interactive demo →</a></strong>
   &nbsp; · &nbsp;
-  <a href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.6">Get for Mac ↗</a><br>
+  <a href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.7">Get for Mac ↗</a><br>
   <sub>Six examples in your browser &nbsp; · &nbsp; Mac pre-release for Apple silicon, not notarized</sub>
 </p>
 
-**What’s new** &nbsp; [Count arguments](#choose-what-to-keep) · [Print a short summary](#share-a-summary) · [Check for updates](#check-for-updates)
+**What’s new** &nbsp; [Compare runs](#compare-and-analyze-runs) · [Archive metadata](#archive-and-restore-metadata) · [Performance notes](#performance-notes)
 
 ## Follow one failed command
 
@@ -29,16 +29,62 @@ A shell tool’s reported success alone cannot tell you this. **Subprocesses** i
 
 ## Try it on your Mac
 
-**[BloodTrace](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.6)** runs on Apple silicon and targets macOS 15 or later. This pre-release is `0.8.0-preview.6`, build `806`. No Blood toolchain or agent account is needed for the offline example.
+**[BloodTrace](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.7)** runs on Apple silicon and targets macOS 15 or later. This pre-release is `0.8.0-preview.7`, build `807`. No Blood toolchain or agent account is needed for the offline example.
 
 > [!WARNING]
 > This test build has an ad hoc signature and no Apple notarization. Gatekeeper rejected it in testing. If macOS blocks the app, use the [browser demo](https://klowndev.github.io/BloodTrace-Preview/) and keep your security settings in place. [Apple’s guidance](https://support.apple.com/en-us/102445).
 
-1. Read the [release notes](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.6) and download `BloodTrace-0.8.0-preview.6-macos-arm64.zip` from **Assets**.
+1. Read the [release notes](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.7) and download [BloodTrace-0.8.0-preview.7-macos-arm64.zip](https://github.com/klownDEV/BloodTrace-Preview/releases/download/v0.8.0-preview.7/BloodTrace-0.8.0-preview.7-macos-arm64.zip) from **Assets**. Verify the archive with its matching [SHA-256 file](https://github.com/klownDEV/BloodTrace-Preview/releases/download/v0.8.0-preview.7/BloodTrace-0.8.0-preview.7-macos-arm64.zip.sha256).
 2. Unzip it and move **BloodTrace.app** to **Applications** or **~/Applications**. Keep the app’s name.
 3. Open BloodTrace. It starts at event 7 of the offline example. Use **←** and **→** to step, **F** to jump to the first failure or **R** to replay.
 
-**Upgrading from [0.8.0-preview.5](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.5)?** Quit BloodTrace and replace the app in the same folder. Keep its original name so your Terminal shortcut continues to work. Your timelines stay in place. Open **BloodTrace → About BloodTrace** to confirm version `0.8.0-preview.6` and build `806`. Previous downloads remain available in [Releases](https://github.com/klownDEV/BloodTrace-Preview/releases).
+**Upgrading from [0.8.0-preview.6](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.6)?** Quit BloodTrace and replace the app in the same folder. Keep its original name so your Terminal shortcut continues to work. Your timelines stay in place. Open **BloodTrace → About BloodTrace** to confirm version `0.8.0-preview.7` and build `807`. Previous downloads remain available in [Releases](https://github.com/klownDEV/BloodTrace-Preview/releases).
+
+## Compare and analyze runs
+
+On the offline synthetic timeline, choose **Roadmap demo** to see three measured examples: **Run Diff**, **Failure & health**, and **Archive & index**. Press 1, 2 or 3 to switch panels, or **Back to timeline** to return. These panels demonstrate verified synthetic data only. To analyze your own sealed metadata exports, use the local Terminal tools below. The offline demo runs without calling an agent. Install the Terminal shortcut from **Record a run** first, then try these commands in a new private scratch directory:
+
+```sh
+scratch=$(mktemp -d)
+cd "$scratch"
+~/.local/bin/bloodtrace record demo --out a.ndjson
+~/.local/bin/bloodtrace record demo --out b.ndjson
+~/.local/bin/bloodtrace roadmap diff a.ndjson b.ndjson
+~/.local/bin/bloodtrace roadmap health a.ndjson
+~/.local/bin/bloodtrace roadmap index a.ndjson failure
+```
+
+The two synthetic recordings illustrate comparison; they are not an example of a fixed bug. Replace them with your own **sealed metadata exports** only when you want to analyze those files locally. Raw provider logs, process traces and incomplete or invalid exports are rejected.
+
+- **Run Diff:** compare typed metadata in event order, show matching prefix/suffix, divergence and unmatched events. Command identity is unknown without command text; a later exit 0 does not prove a repair. This is structural comparison, not semantic equivalence or causal analysis.
+- **Failure fingerprints and Session Health:** group failed operations by recorded source, kind, phase and exit code (when present). Recurrent or alternating failure shapes are candidates for investigation, not proof of a recurring bug or loop. Known failed-operation durations can overlap and are not an estimate of wasted time. Up to 4,096 distinct groups are tracked; the report shows the top 32 and discloses omitted events.
+- **Categorical index:** select `failure`, `complete`, `invalid`, `command` or `tool`. The compact projection keeps only source, kind, phase and signal; it is not a full-text search of prompts or commands. Input limits include 512 MiB, 1,000,000 events per file and 4,096 bytes per LF-terminated line.
+
+## Archive and restore metadata
+
+BTA1 archives use lossless block compression and a persistent categorical index. The engine validates the complete metadata stream and rechecks the index before restoring or listing results. These commands create new files only; they never replace the destination or remove the source.
+
+```sh
+~/.local/bin/bloodtrace archive pack a.ndjson a.bta
+~/.local/bin/bloodtrace archive index a.bta failure
+~/.local/bin/bloodtrace archive unpack a.bta restored.ndjson
+cmp a.ndjson restored.ndjson
+```
+
+Archive and analysis actions are local and do not send data. BTA1 stores the full sealed canonical metadata, not a raw trace or optional argument file. **Compression is not encryption or authentication.** Metadata can still be sensitive; keep both the original and new file private. The checks detect malformed input and corruption, but do not prove authenticity. Archive files remain until you choose to remove them.
+
+## Performance notes
+
+A synthetic 100,000-event comparison on an Apple M4 Mac mini (16 GiB, Blood 0.0.19) measured:
+
+| Operation | Measured result |
+| --- | --- |
+| Health analysis after streaming optimization | 6.08 → 2.14 MiB median peak RSS (64.8% lower) |
+| Index creation after streaming optimization | 6.08 → 2.45 MiB median peak RSS (59.7% lower) |
+| 32 repeated rank lookups on a prepared index | 423.487 µs scalar → 5.641 µs indexed (75.1× median in this sparse fixture) |
+| Lossless metadata archive with index | 23,889,282 → 716,997 bytes (97.0% smaller in this fixture) |
+
+The memory comparisons retain identical output (31 interleaved timing runs, five RSS measurements per mode). The navigation microbenchmark uses 21 samples and excludes reading, validation and index construction. On a smaller fixture with early matches, scalar navigation was faster. Archive size depends on the input; all test restores matched the original bytes. Archive first-open indexing still revalidates the full archive and is not faster than indexing the uncompressed file in this test. These are measurements of specific algorithms and fixtures, not a claim that Blood is 75× faster than another language.
 
 ## Try subprocesses locally
 
@@ -128,7 +174,7 @@ The shortcut links to the app without changing your shell settings. **Open lates
 
 The recorder saves event types, results, reported timings and counts under `~/.local/state/bloodtrace/`. Agent timelines omit prompt text, replies, command text and file paths. Process recordings contain row numbers, parent links, elapsed intervals, observed states, exit codes where known and coverage. The process timeline omits system process IDs, arguments, working directory, environment and program output. Optional argument files live separately and can contain sensitive values. Metadata can still be sensitive. The agent’s own history and network policies apply separately.
 
-To uninstall, quit BloodTrace and move the app to the Trash. If you installed the shortcut, remove `~/.local/bin/bloodtrace` only after confirming that it links to this app. Recordings and any separate argument files remain until you choose to remove them.
+To uninstall, quit BloodTrace and move the app to the Trash. If you installed the shortcut, remove `~/.local/bin/bloodtrace` only after confirming that it links to this app. Recordings, derived archives and any separate argument files remain until you choose to remove them.
 
 </details>
 

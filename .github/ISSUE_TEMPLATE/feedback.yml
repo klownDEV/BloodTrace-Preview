@@ -22,6 +22,9 @@ body:
         - Mac · offline timeline
         - Mac · Terminal shortcut or offline recording
         - Mac · Subprocesses example (false then true)
+        - Mac · Roadmap demo (synthetic panels)
+        - Mac · local analysis (synthetic offline demo)
+        - Mac · archive and restore (synthetic offline demo)
     validations:
       required: true
   - type: dropdown
