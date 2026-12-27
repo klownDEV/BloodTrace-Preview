@@ -1,6 +1,6 @@
-name: Preview feedback
-description: Rate the public demo or the Mac preview using only the supplied examples.
-title: "[Preview] BloodTrace feedback"
+name: BloodTrace feedback
+description: Rate the public demo or the Mac app using only the supplied examples.
+title: "BloodTrace feedback"
 body:
   - type: markdown
     attributes:
