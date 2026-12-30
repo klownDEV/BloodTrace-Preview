@@ -123,6 +123,7 @@ h3{font-size:23px;font-weight:610;line-height:1.25;letter-spacing:-.03em}
 .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:8px 0 12px}
 .notes strong{display:block;color:var(--text);margin-bottom:5px}
 .notes a{text-decoration:underline;text-underline-offset:3px}
+.native-compare{margin:18px 0 12px}.native-compare img{max-width:100%;height:auto;border-radius:12px;border:1px solid #29313d;display:block}.native-compare figcaption{color:var(--muted);font-size:13px;margin-top:8px}
 .notes-link{display:inline-flex;align-items:center;min-height:44px;color:var(--red);margin-right:15px;font-weight:550}
 .target{font-size:13px;color:var(--muted)}
 @media(max-width:760px){.notes{grid-template-columns:1fr;gap:16px}.target{display:block}.news{margin-top:14px}}
@@ -231,7 +232,7 @@ body:not(:has(.detail:target)) :is(.primary,.tab.first){--active:1;--selected:va
 <strong>BloodTrace</strong>
 </div>
 <a class="github" href="https://github.com/klownDEV/BloodTrace-Preview">GitHub <span aria-hidden="true">↗</span></a>
-<a class="github mac" href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.7" aria-label="Get for Mac · Pre-release · Apple silicon · not notarized · release notes and download">Get for Mac <span aria-hidden="true">↗</span></a>
+<a class="github mac" href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.8" aria-label="Get for Mac · Technical pre-release · Apple silicon · not notarized · release notes and download">Get for Mac <span aria-hidden="true">↗</span></a>
 </header>
 <main>
 <section class="run bad first" id="run-command" aria-labelledby="story-command">
@@ -343,20 +344,21 @@ body:not(:has(.detail:target)) :is(.primary,.tab.first){--active:1;--selected:va
 </nav>
 
 <details class="news">
-<summary>New on Mac · compare, analyze and archive</summary>
+<summary>New on Mac · compare runs with Blood 0.0.28</summary>
 <div class="notes">
-<p><strong>Compare runs.</strong> Open the Mac app’s synthetic Roadmap demo to compare runs, examine failure shapes and see an archive example. For your own sealed metadata, use the local Terminal engine. Metadata cannot identify the original command or prove a repair.</p>
+<p><strong>Compare runs.</strong> Open the Mac app’s new native comparison view to inspect two sealed local metadata exports side by side. Start with the synthetic example. See the first structural difference, failure counts, recurrence candidates and timing changes. Metadata cannot identify the original command or prove a repair.</p>
 <p><strong>Keep less on disk.</strong> Lossless BTA1 archives hold validated agent metadata and a compact categorical index. The source remains untouched, and restoration recreates its bytes. No raw arguments are archived. Compression is not encryption.</p>
-<p><strong>Measure the work.</strong> In a 100,000-event synthetic fixture, streaming used about 65% less peak memory for health analysis and 60% less for indexing. Its archive was 97% smaller. <a href="https://github.com/klownDEV/BloodTrace-Preview#performance-notes">Methods and limitations ↗</a></p>
+<p><strong>Faster native analysis.</strong> In paired tests on an Apple M4 with 100,000 synthetic events per run, comparing equivalent development builds on Blood 0.0.19 and 0.0.28 reduced median comparison latency from 80.35 to 65.14 ms (18.9%). Health and index latency fell about 16%; archive pack/unpack fell about 9–13%. Identical outputs, full validation retained. Small workloads did not improve consistently. <a href="https://github.com/klownDEV/BloodTrace-Preview#performance-notes">Methods and limitations ↗</a></p>
 <p><strong>See how a step was called.</strong> In <a href="#process-2">Subprocesses</a>, a direct child can fail even when the parent succeeds. The Mac app can keep argument counts for a single run. The default is off.</p>
 <p><strong>Keep private values separate.</strong> Raw arguments need explicit Terminal confirmation. They can contain keys, paths or prompts and stay in a separate plaintext file until deleted. This demo uses synthetic outcomes only.</p>
 <p><strong>Share less.</strong> Generate a local summary without argument values or paths. Choose <b>Check for Updates…</b> on Mac to look up release information. Downloads stay manual.</p>
 </div>
-<a class="notes-link" href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.7">Read the release notes ↗</a>
-<span class="target">Pre-release · Apple silicon · macOS 15+ · Not notarized</span>
+<figure class="native-compare"><img src="run-comparison.png" width="1040" height="738" loading="lazy" alt="BloodTrace native Run Diff showing two local synthetic runs with a change in failure counts"><figcaption>Mac interface · synthetic example, not a real user recording.</figcaption></figure>
+<a class="notes-link" href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.8">Read the release notes ↗</a>
+<span class="target">Build 810 · Apple silicon · macOS 15+ · Ad hoc signed, not notarized. Gatekeeper rejected this build in testing; the browser demo remains available.</span>
 </details>
 </main>
-<footer><a class="repo" href="https://github.com/klownDEV/BloodTrace-Preview">GitHub <small>v0.8.0-preview.7</small></a><span>Flight recorder for AI coding agents</span>
+<footer><a class="repo" href="https://github.com/klownDEV/BloodTrace-Preview">GitHub <small>v0.8.0-preview.8</small></a><span>Flight recorder for AI coding agents</span>
 <a href="https://github.com/klownDEV/BloodTrace-Preview/issues/new?template=feedback.yml">Give feedback <span aria-hidden="true">↗</span></a></footer>
 </body>
 </html>

@@ -7,11 +7,11 @@ Find the failed command, see what changed next and check how the run ended.</p>
 <p align="center">
   <strong><a href="https://klowndev.github.io/BloodTrace-Preview/">Try the interactive demo →</a></strong>
   &nbsp; · &nbsp;
-  <a href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.7">Get for Mac ↗</a><br>
-  <sub>Six examples in your browser &nbsp; · &nbsp; Mac pre-release for Apple silicon, not notarized</sub>
+  <a href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.8">Get for Mac ↗</a><br>
+  <sub>Six examples in your browser &nbsp; · &nbsp; Technical Mac pre-release for Apple silicon, not notarized</sub>
 </p>
 
-**What’s new** &nbsp; [Compare runs](#compare-and-analyze-runs) · [Archive metadata](#archive-and-restore-metadata) · [Performance notes](#performance-notes)
+**New in build 810** &nbsp; [Native Run Diff](#compare-and-analyze-runs) · [Blood 0.0.28 benchmarks](#performance-notes) · [Archive metadata](#archive-and-restore-metadata)
 
 ## Follow one failed command
 
@@ -29,26 +29,32 @@ A shell tool’s reported success alone cannot tell you this. **Subprocesses** i
 
 ## Try it on your Mac
 
-**[BloodTrace](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.7)** runs on Apple silicon and targets macOS 15 or later. This pre-release is `0.8.0-preview.7`, build `807`. No Blood toolchain or agent account is needed for the offline example.
+**[BloodTrace](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.8)** runs on Apple silicon and targets macOS 15 or later. This pre-release is `0.8.0-preview.8`, build `810`. No Blood toolchain or agent account is needed for the offline example.
 
 > [!WARNING]
-> This test build has an ad hoc signature and no Apple notarization. Gatekeeper rejected it in testing. If macOS blocks the app, use the [browser demo](https://klowndev.github.io/BloodTrace-Preview/) and keep your security settings in place. [Apple’s guidance](https://support.apple.com/en-us/102445).
+> This technical pre-release has an ad hoc signature and no Apple notarization. A local Gatekeeper assessment of this exact build rejected it. Ordinary trusted installation of a downloaded copy has not been verified. If macOS blocks the app, use the [browser demo](https://klowndev.github.io/BloodTrace-Preview/) and keep your security settings in place. [Apple’s guidance](https://support.apple.com/en-us/102445).
 
-1. Read the [release notes](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.7) and download [BloodTrace-0.8.0-preview.7-macos-arm64.zip](https://github.com/klownDEV/BloodTrace-Preview/releases/download/v0.8.0-preview.7/BloodTrace-0.8.0-preview.7-macos-arm64.zip) from **Assets**. Verify the archive with its matching [SHA-256 file](https://github.com/klownDEV/BloodTrace-Preview/releases/download/v0.8.0-preview.7/BloodTrace-0.8.0-preview.7-macos-arm64.zip.sha256).
+1. Read the [release notes](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.8) and download [BloodTrace-0.8.0-preview.8-macos-arm64.zip](https://github.com/klownDEV/BloodTrace-Preview/releases/download/v0.8.0-preview.8/BloodTrace-0.8.0-preview.8-macos-arm64.zip) from **Assets**. Verify the archive with its matching [SHA-256 file](https://github.com/klownDEV/BloodTrace-Preview/releases/download/v0.8.0-preview.8/BloodTrace-0.8.0-preview.8-macos-arm64.zip.sha256).
 2. Unzip it and move **BloodTrace.app** to **Applications** or **~/Applications**. Keep the app’s name.
 3. Open BloodTrace. It starts at event 7 of the offline example. Use **←** and **→** to step, **F** to jump to the first failure or **R** to replay.
 
-**Upgrading from [0.8.0-preview.6](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.6)?** Quit BloodTrace and replace the app in the same folder. Keep its original name so your Terminal shortcut continues to work. Your timelines stay in place. Open **BloodTrace → About BloodTrace** to confirm version `0.8.0-preview.7` and build `807`. Previous downloads remain available in [Releases](https://github.com/klownDEV/BloodTrace-Preview/releases).
+**Upgrading from [0.8.0-preview.7](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.7)?** Quit BloodTrace, keep a backup copy of the previous app and replace it in the same folder with the same name. The existing Terminal shortcut and timelines stay in place; optional private argument files and archives are not migrated or rewritten. Open **BloodTrace → About BloodTrace** to confirm version `0.8.0-preview.8` and build `810`. To roll back, quit and restore the previous app at the same path. Previous downloads remain available in [Releases](https://github.com/klownDEV/BloodTrace-Preview/releases).
 
 ## Compare and analyze runs
 
-On the offline synthetic timeline, choose **Roadmap demo** to see three measured examples: **Run Diff**, **Failure & health**, and **Archive & index**. Press 1, 2 or 3 to switch panels, or **Back to timeline** to return. These panels demonstrate verified synthetic data only. To analyze your own sealed metadata exports, use the local Terminal tools below. The offline demo runs without calling an agent. Install the Terminal shortcut from **Record a run** first, then try these commands in a new private scratch directory:
+Choose **Compare runs** in the Mac app. Try the synthetic example first. For your own data, enter the paths to two sealed local metadata exports and choose **Compare files**; nothing is read until you explicitly compare. The screen shows matching prefix/suffix, the first structural divergence, unmatched events, failure fingerprints, recurrence candidates and observed timing differences. Raw commands and argument sidecars are not read, and a later successful-looking event does not prove a repair. The desktop comparison accepts two validated files of up to 32 MiB each.
+
+![BloodTrace native Run Diff showing two local synthetic runs with a change in failure counts](docs/run-comparison.png)
+
+The **Roadmap demo** still demonstrates Run Diff, Failure & health, and Archive & index with synthetic fixtures only. Install the optional Terminal shortcut from **Record a run**, then try these local commands in a new private scratch directory. The desktop comparison accepts up to 32 MiB per file; use the `roadmap` commands for larger sealed metadata exports within their limits:
 
 ```sh
 scratch=$(mktemp -d)
 cd "$scratch"
 ~/.local/bin/bloodtrace record demo --out a.ndjson
 ~/.local/bin/bloodtrace record demo --out b.ndjson
+~/.local/bin/bloodtrace view --compare a.ndjson b.ndjson
+~/.local/bin/bloodtrace view --check-compare a.ndjson b.ndjson
 ~/.local/bin/bloodtrace roadmap diff a.ndjson b.ndjson
 ~/.local/bin/bloodtrace roadmap health a.ndjson
 ~/.local/bin/bloodtrace roadmap index a.ndjson failure
@@ -75,16 +81,19 @@ Archive and analysis actions are local and do not send data. BTA1 stores the ful
 
 ## Performance notes
 
-A synthetic 100,000-event comparison on an Apple M4 Mac mini (16 GiB, Blood 0.0.19) measured:
+**Blood 0.0.28 versus 0.0.19.** On an Apple M4 Mac mini (16 GiB), the upgraded native build was compared with the equivalent previous development build of the same operations (not public build 807) on the same sealed synthetic inputs, with 9 alternating old/new pairs per operation at 1,000, 30,000 and 100,000 events (270 timed invocations). Both binaries made identical metadata and report output; archive restoration was independently checked against the exact original bytes. Timings include process startup and warm-cache input validation.
 
-| Operation | Measured result |
-| --- | --- |
-| Health analysis after streaming optimization | 6.08 → 2.14 MiB median peak RSS (64.8% lower) |
-| Index creation after streaming optimization | 6.08 → 2.45 MiB median peak RSS (59.7% lower) |
-| 32 repeated rank lookups on a prepared index | 423.487 µs scalar → 5.641 µs indexed (75.1× median in this sparse fixture) |
-| Lossless metadata archive with index | 23,889,282 → 716,997 bytes (97.0% smaller in this fixture) |
+| Operation, 100,000 events per run | Blood 0.0.19 | Blood 0.0.28 | Median latency change |
+| --- | ---: | ---: | ---: |
+| Compare two runs | 80.35 ms | 65.14 ms | 18.9% lower |
+| Session health | 43.32 ms | 36.18 ms | 16.5% lower |
+| Categorical index | 43.29 ms | 36.26 ms | 16.2% lower |
+| Archive pack | 52.57 ms | 45.79 ms | 12.9% lower |
+| Archive unpack | 55.25 ms | 50.30 ms | 9.0% lower |
 
-The memory comparisons retain identical output (31 interleaved timing runs, five RSS measurements per mode). The navigation microbenchmark uses 21 samples and excludes reading, validation and index construction. On a smaller fixture with early matches, scalar navigation was faster. Archive size depends on the input; all test restores matched the original bytes. Archive first-open indexing still revalidates the full archive and is not faster than indexing the uncompressed file in this test. These are measurements of specific algorithms and fixtures, not a claim that Blood is 75× faster than another language.
+All 45 paired trials at 100,000 events were faster on the upgraded build. At 30,000 events the medians improved by 5.6–15.8%. Small 1,000-event tests showed no consistent improvement; process startup is a material part of these operations. In a separate five-pair resource pass at 100,000 events, peak resident memory fell about 1–1.5% for most operations and 6.5% for packing. Measurements were made in a coordinated quiet window on a normal Mac with background services still active. These are fixture-specific results, not a general language benchmark or a promise for every machine or recording.
+
+The earlier streaming/index work also remains: a 100,000-event synthetic fixture on Blood 0.0.19 used about 65% less peak memory for streaming health and 60% less for streaming indexing versus the earlier retained-row implementation. A prepared-index rank lookup test was about 75× faster than a scalar scan of that sparse fixture; it excluded loading and index construction, and smaller early-match cases could be slower. One lossless archive with its index was 97% smaller than the original metadata in that fixture. Archive size varies with input; first-open indexing still revalidates the full archive.
 
 ## Try subprocesses locally
 
@@ -147,7 +156,7 @@ Agent summaries include event counts and completion status. Review even a short 
 
 ## Check for updates
 
-Choose **BloodTrace → Check for Updates… → Check Now** or run `~/.local/bin/bloodtrace check-updates`. Opening the panel is local. Checking requests the 30 most recent public release entries from GitHub without account credentials or recordings. GitHub receives normal connection information, including your IP address. This pre-release checks for newer numbered pre-releases and stable versions.
+Choose **BloodTrace → Check for Updates… → Check Now** or run `~/.local/bin/bloodtrace check-updates`. Opening the panel is local. Checking requests the 30 most recent public release entries from GitHub without account credentials or recordings. GitHub receives normal connection information, including your IP address. This pre-release checks for newer numbered pre-releases and stable versions; it never offers its own version or an older release.
 
 A newer version gives you a link to the release page. Downloads and installation are manual. There is no background polling. If the check fails, you can still [browse releases](https://github.com/klownDEV/BloodTrace-Preview/releases).
 
