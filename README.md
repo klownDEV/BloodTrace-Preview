@@ -7,11 +7,11 @@ Find the failed command, see what changed next and check how the run ended.</p>
 <p align="center">
   <strong><a href="https://klowndev.github.io/BloodTrace-Preview/">Try the interactive demo →</a></strong>
   &nbsp; · &nbsp;
-  <a href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.8">Get for Mac ↗</a><br>
-  <sub>Six examples in your browser &nbsp; · &nbsp; Technical Mac pre-release for Apple silicon, not notarized</sub>
+  <a href="https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0">Get for Mac ↗</a><br>
+  <sub>Six examples in your browser &nbsp; · &nbsp; Native macOS app for Apple silicon · Signed and notarized</sub>
 </p>
 
-**New in build 810** &nbsp; [Native Run Diff](#compare-and-analyze-runs) · [Blood 0.0.28 benchmarks](#performance-notes) · [Archive metadata](#archive-and-restore-metadata)
+**BloodTrace 0.8.0 · build 812** &nbsp; [Download for Mac](#try-it-on-your-mac) · [Native Run Diff](#compare-and-analyze-runs) · [Blood 0.0.28 benchmarks](#performance-notes)
 
 ## Follow one failed command
 
@@ -29,16 +29,16 @@ A shell tool’s reported success alone cannot tell you this. **Subprocesses** i
 
 ## Try it on your Mac
 
-**[BloodTrace](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.8)** runs on Apple silicon and targets macOS 15 or later. This pre-release is `0.8.0-preview.8`, build `810`. No Blood toolchain or agent account is needed for the offline example.
+**[BloodTrace](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0)** is a native macOS app built with Blood for Apple silicon, on macOS 15 or later. Version `0.8.0`, build `812`, is signed by Neonatur AB and notarized by Apple. No Blood toolchain or agent account is needed for the offline example.
 
-> [!WARNING]
-> This technical pre-release has an ad hoc signature and no Apple notarization. A local Gatekeeper assessment of this exact build rejected it. Ordinary trusted installation of a downloaded copy has not been verified. If macOS blocks the app, use the [browser demo](https://klowndev.github.io/BloodTrace-Preview/) and keep your security settings in place. [Apple’s guidance](https://support.apple.com/en-us/102445).
+> [!NOTE]
+> The notarized build 812 passed Gatekeeper assessment and was opened from a downloaded copy on Apple silicon. Older preview releases retain their original distribution limitations. Keep macOS security settings in place; if installation fails, use the [browser demo](https://klowndev.github.io/BloodTrace-Preview/) and see [Apple’s guidance](https://support.apple.com/en-us/102445).
 
-1. Read the [release notes](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.8) and download [BloodTrace-0.8.0-preview.8-macos-arm64.zip](https://github.com/klownDEV/BloodTrace-Preview/releases/download/v0.8.0-preview.8/BloodTrace-0.8.0-preview.8-macos-arm64.zip) from **Assets**. Verify the archive with its matching [SHA-256 file](https://github.com/klownDEV/BloodTrace-Preview/releases/download/v0.8.0-preview.8/BloodTrace-0.8.0-preview.8-macos-arm64.zip.sha256).
+1. Read the [release notes](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0) and download [BloodTrace-0.8.0-build812-macos-arm64-notarized.zip](https://github.com/klownDEV/BloodTrace-Preview/releases/download/v0.8.0/BloodTrace-0.8.0-build812-macos-arm64-notarized.zip) from **Assets**. Verify the archive with its matching [SHA-256 file](https://github.com/klownDEV/BloodTrace-Preview/releases/download/v0.8.0/BloodTrace-0.8.0-build812-macos-arm64-notarized.zip.sha256).
 2. Unzip it and move **BloodTrace.app** to **Applications** or **~/Applications**. Keep the app’s name.
 3. Open BloodTrace. It starts at event 7 of the offline example. Use **←** and **→** to step, **F** to jump to the first failure or **R** to replay.
 
-**Upgrading from [0.8.0-preview.7](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.7)?** Quit BloodTrace, keep a backup copy of the previous app and replace it in the same folder with the same name. The existing Terminal shortcut and timelines stay in place; optional private argument files and archives are not migrated or rewritten. Open **BloodTrace → About BloodTrace** to confirm version `0.8.0-preview.8` and build `810`. To roll back, quit and restore the previous app at the same path. Previous downloads remain available in [Releases](https://github.com/klownDEV/BloodTrace-Preview/releases).
+**Upgrading from [0.8.0-preview.8](https://github.com/klownDEV/BloodTrace-Preview/releases/tag/v0.8.0-preview.8)?** Quit BloodTrace, keep a backup copy of the previous app and replace it in the same folder with the same name. The existing Terminal shortcut and timelines stay in place; optional private argument files and archives are not migrated or rewritten. Open **BloodTrace → About BloodTrace** to confirm version `0.8.0` and build `812`. To roll back, quit and restore the previous app at the same path. Previous downloads remain available in [Releases](https://github.com/klownDEV/BloodTrace-Preview/releases).
 
 ## Compare and analyze runs
 
@@ -156,7 +156,7 @@ Agent summaries include event counts and completion status. Review even a short 
 
 ## Check for updates
 
-Choose **BloodTrace → Check for Updates… → Check Now** or run `~/.local/bin/bloodtrace check-updates`. Opening the panel is local. Checking requests the 30 most recent public release entries from GitHub without account credentials or recordings. GitHub receives normal connection information, including your IP address. This pre-release checks for newer numbered pre-releases and stable versions; it never offers its own version or an older release.
+Choose **BloodTrace → Check for Updates… → Check Now** or run `~/.local/bin/bloodtrace check-updates`. Opening the panel is local. Checking requests the 30 most recent public release entries from GitHub without account credentials or recordings. GitHub receives normal connection information, including your IP address. This stable release checks for newer stable versions; it ignores previews, older releases and its own version.
 
 A newer version gives you a link to the release page. Downloads and installation are manual. There is no background polling. If the check fails, you can still [browse releases](https://github.com/klownDEV/BloodTrace-Preview/releases).
 
